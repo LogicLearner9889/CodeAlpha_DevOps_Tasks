@@ -1,0 +1,138 @@
+jenkins:
+  systemMessage: "Jenkins Remoting Lab - builds run only on remote agents."
+  numExecutors: 0                 # controller never runs builds
+  mode: EXCLUSIVE
+  slaveAgentPort: -1              # disable the inbound TCP port; agents connect over WebSocket (HTTP/HTTPS)
+  remotingSecurity:
+    enabled: true                 # agent-to-controller access control
+  crumbIssuer:
+    standard:
+      excludeClientIPFromCrumb: false
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${ADMIN_USER:-admin}"
+          password: "${ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+  nodes:
+    - permanent:
+        name: "agent-amd64"
+        remoteFS: "/home/jenkins/agent"
+        numExecutors: 2
+        labelString: "linux amd64 build"
+        mode: NORMAL
+        launcher:
+          inbound:
+            webSocket: true
+    - permanent:
+        name: "agent-arm64"
+        remoteFS: "/home/jenkins/agent"
+        numExecutors: 2
+        labelString: "linux arm64 build"
+        mode: NORMAL
+        launcher:
+          inbound:
+            webSocket: true
+    - permanent:
+        name: "agent-isolated"
+        remoteFS: "/home/jenkins/agent"
+        numExecutors: 1
+        labelString: "linux isolated"
+        mode: EXCLUSIVE           # only jobs that explicitly request the 'isolated' label may run here
+        launcher:
+          inbound:
+            webSocket: true
+
+jobs:
+  - script: |
+      pipelineJob('remoting-matrix-demo') {
+        description('Runs the same stage on every architecture in parallel.')
+        definition {
+          cps {
+            sandbox(true)
+            script('''
+      pipeline {
+        agent none
+        options { timeout(time: 10, unit: 'MINUTES'); timestamps() }
+        stages {
+          stage('Per-architecture build') {
+            parallel {
+              stage('amd64') {
+                agent { label 'amd64' }
+                steps {
+                  retry(2) {
+                    sh 'echo "REMOTE-EXEC node=$NODE_NAME arch=$(uname -m)"; java -version 2>&1 | head -1'
+                  }
+                }
+              }
+              stage('arm64') {
+                agent { label 'arm64' }
+                steps {
+                  retry(2) {
+                    sh 'echo "REMOTE-EXEC node=$NODE_NAME arch=$(uname -m)"; java -version 2>&1 | head -1'
+                  }
+                }
+              }
+            }
+          }
+        }
+        post {
+          success { echo 'All architectures built successfully.' }
+          failure { echo 'At least one architecture failed. Check the stage logs.' }
+        }
+      }
+            ''')
+          }
+        }
+      }
+      pipelineJob('load-distribution-demo') {
+        description('Six parallel tasks spread across all nodes labelled build.')
+        definition {
+          cps {
+            sandbox(true)
+            script('''
+      timeout(time: 10, unit: 'MINUTES') {
+        def tasks = [:]
+        for (int i = 1; i <= 6; i++) {
+          def id = i
+          tasks['task-' + id] = {
+            node('build') {
+              sh 'echo "REMOTE-EXEC task=' + id + ' node=$NODE_NAME arch=$(uname -m)"; sleep 15'
+            }
+          }
+        }
+        parallel tasks
+      }
+            ''')
+          }
+        }
+      }
+      pipelineJob('isolated-build') {
+        description('Runs on the isolated node, which has no outbound internet access.')
+        definition {
+          cps {
+            sandbox(true)
+            script('''
+      pipeline {
+        agent { label 'isolated' }
+        options { timeout(time: 5, unit: 'MINUTES') }
+        stages {
+          stage('Identity') {
+            steps {
+              sh 'echo "REMOTE-EXEC node=$NODE_NAME arch=$(uname -m) user=$(id -un)"'
+            }
+          }
+          stage('Verify isolation') {
+            steps {
+              sh 'if timeout 5 bash -c "</dev/tcp/1.1.1.1/53" 2>/dev/null; then echo "EGRESS=OPEN (unexpected)"; exit 1; else echo "EGRESS=BLOCKED (expected)"; fi'
+            }
+          }
+        }
+      }
+            ''')
+          }
+        }
+      }

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="380" viewBox="0 0 980 380" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6575"/></marker><filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.12"/></filter></defs>
+<rect width="980" height="380" rx="14" fill="#f6f8fb"/>
+<rect width="980" height="64" rx="14" fill="#D24939"/><rect y="40" width="980" height="24" fill="#D24939"/>
+<text x="28" y="40" font-size="22" font-weight="700" fill="#fff">Task 2: Jenkins Remoting</text>
+<rect x="340" y="90" width="300" height="80" rx="10" fill="#ffffff" stroke="#D24939" stroke-width="2" filter="url(#sh)"/>
+<text x="490.0" y="126.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2330">Jenkins Controller</text>
+<text x="490.0" y="145.0" text-anchor="middle" font-size="12" fill="#5b6575">scheduling only</text>
+<text x="490.0" y="160.0" text-anchor="middle" font-size="12" fill="#5b6575">0 executors (node isolation)</text>
+<rect x="60" y="250" width="250" height="90" rx="10" fill="#ffffff" stroke="#D24939" stroke-width="2" filter="url(#sh)"/>
+<text x="185.0" y="291.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2330">Linux Agent</text>
+<text x="185.0" y="310.0" text-anchor="middle" font-size="12" fill="#5b6575">label: linux</text>
+<text x="185.0" y="325.0" text-anchor="middle" font-size="12" fill="#5b6575">x86_64</text>
+<line x1="490" y1="170" x2="185" y2="250" stroke="#5b6575" stroke-width="2" marker-end="url(#a)"/>
+<rect x="365" y="250" width="250" height="90" rx="10" fill="#ffffff" stroke="#D24939" stroke-width="2" filter="url(#sh)"/>
+<text x="490.0" y="291.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2330">Windows Agent</text>
+<text x="490.0" y="310.0" text-anchor="middle" font-size="12" fill="#5b6575">label: windows</text>
+<text x="490.0" y="325.0" text-anchor="middle" font-size="12" fill="#5b6575">x86_64</text>
+<line x1="490" y1="170" x2="490" y2="250" stroke="#5b6575" stroke-width="2" marker-end="url(#a)"/>
+<rect x="670" y="250" width="250" height="90" rx="10" fill="#ffffff" stroke="#D24939" stroke-width="2" filter="url(#sh)"/>
+<text x="795.0" y="291.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2330">ARM Agent</text>
+<text x="795.0" y="310.0" text-anchor="middle" font-size="12" fill="#5b6575">label: arm64</text>
+<text x="795.0" y="325.0" text-anchor="middle" font-size="12" fill="#5b6575">aarch64</text>
+<line x1="490" y1="170" x2="795" y2="250" stroke="#5b6575" stroke-width="2" marker-end="url(#a)"/>
+<text x="810" y="118" text-anchor="middle" font-size="13" font-weight="700" fill="#D24939">Remoting connection</text>
+<text x="810" y="138" text-anchor="middle" font-size="12" font-weight="400" fill="#5b6575">agent.jar over TCP / WebSocket</text>
+<text x="810" y="156" text-anchor="middle" font-size="12" font-weight="400" fill="#5b6575">per-node secret for authentication</text>
+<rect x="40" y="228" width="900" height="130" rx="12" fill="none" stroke="#D24939" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="54" y="248" text-anchor="start" font-size="12" font-weight="600" fill="#D24939">Isolated build nodes</text>
+</svg>

@@ -1,0 +1,98 @@
+# Jenkins Remoting lab: 1 controller (0 executors) + 3 remote agents on separate networks.
+#   build_net    : agents that may reach the internet (amd64, arm64)
+#   isolated_net : internal network with NO outbound internet (isolated agent)
+name: jenkins-remoting
+
+x-agent-env: &agent_env
+  JENKINS_URL: http://jenkins:8080
+  JENKINS_WEB_SOCKET: "true"
+  JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+
+services:
+  jenkins:
+    build: ./controller
+    image: jenkins-remoting/controller:local
+    container_name: jenkins-controller
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"          # bound to localhost only; put a TLS reverse proxy in front for real use
+    environment:
+      ADMIN_USER: ${JENKINS_ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?Run scripts/setup.sh first to create .env}
+    volumes:
+      - jenkins_home:/var/jenkins_home
+    networks: [build_net, isolated_net]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 2g
+    pids_limit: 1024
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080/login || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  agent-amd64:
+    image: jenkins/inbound-agent:latest-jdk17
+    platform: linux/amd64
+    container_name: agent-amd64
+    restart: unless-stopped
+    depends_on:
+      jenkins: { condition: service_healthy }
+    environment:
+      <<: *agent_env
+      JENKINS_AGENT_NAME: agent-amd64
+      JENKINS_SECRET: ${SECRET_AMD64:-}
+    networks: [build_net]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 512
+    tmpfs: ["/tmp"]
+
+  agent-arm64:
+    image: jenkins/inbound-agent:latest-jdk17
+    platform: linux/arm64                # emulated with QEMU on x86 hosts (see scripts/setup-qemu.sh)
+    container_name: agent-arm64
+    restart: unless-stopped
+    depends_on:
+      jenkins: { condition: service_healthy }
+    environment:
+      <<: *agent_env
+      JENKINS_AGENT_NAME: agent-arm64
+      JENKINS_SECRET: ${SECRET_ARM64:-}
+    networks: [build_net]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 512
+    tmpfs: ["/tmp"]
+
+  agent-isolated:
+    image: jenkins/inbound-agent:latest-jdk17
+    container_name: agent-isolated
+    restart: unless-stopped
+    depends_on:
+      jenkins: { condition: service_healthy }
+    environment:
+      <<: *agent_env
+      JENKINS_AGENT_NAME: agent-isolated
+      JENKINS_SECRET: ${SECRET_ISOLATED:-}
+    networks: [isolated_net]             # no route to the internet or to build_net
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 256
+    tmpfs: ["/tmp"]
+
+networks:
+  build_net: {}
+  isolated_net:
+    internal: true
+
+volumes:
+  jenkins_home: {}

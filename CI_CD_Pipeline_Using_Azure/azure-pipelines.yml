@@ -1,0 +1,125 @@
+# Azure Pipelines: Test -> Build & push to ACR -> Deploy to staging slot -> Smoke test -> Swap to production
+trigger:
+  branches: { include: [main] }
+  paths:    { exclude: ['*.md', 'docs/*'] }
+pr:
+  branches: { include: [main] }
+
+variables:
+  azureSubscription: 'azure-service-connection'      # ARM service connection (Project Settings > Service connections)
+  dockerRegistryServiceConnection: 'acr-service-connection'
+  acrName: '<your-acr-name>'                         # e.g. cicddemoacr123 (lowercase, no dashes)
+  imageRepository: 'cicd-demo'
+  webAppName: '<your-webapp-name>'
+  resourceGroup: 'rg-cicd-demo'
+  stagingSlot: 'staging'
+  tag: '$(Build.BuildId)'
+  pythonVersion: '3.12'
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+# ───────────────────────────── CI ─────────────────────────────
+- stage: Test
+  displayName: Lint & Test
+  jobs:
+  - job: test
+    steps:
+    - task: UsePythonVersion@0
+      inputs: { versionSpec: '$(pythonVersion)' }
+    - script: |
+        set -e
+        python -m pip install --upgrade pip
+        pip install -r requirements-dev.txt
+      displayName: Install dependencies
+    - script: flake8 app tests
+      displayName: Lint
+    - script: pytest --junitxml=test-results.xml --cov=app --cov-report=xml --cov-fail-under=80
+      displayName: Unit tests + coverage gate (80%)
+    - task: PublishTestResults@2
+      condition: succeededOrFailed()
+      inputs: { testResultsFiles: test-results.xml, testRunTitle: 'Unit tests' }
+    - task: PublishCodeCoverageResults@2
+      condition: succeededOrFailed()
+      inputs: { summaryFileLocation: coverage.xml }
+
+# ───────────────────────────── Build ─────────────────────────────
+- stage: Build
+  displayName: Build & Push image to ACR
+  dependsOn: Test
+  condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+  jobs:
+  - job: docker
+    steps:
+    - task: Docker@2
+      displayName: Build and push
+      inputs:
+        command: buildAndPush
+        containerRegistry: '$(dockerRegistryServiceConnection)'
+        repository: '$(imageRepository)'
+        Dockerfile: Dockerfile
+        buildContext: '.'
+        tags: |
+          $(tag)
+          latest
+        arguments: '--build-arg APP_VERSION=$(Build.SourceBranchName) --build-arg BUILD_ID=$(Build.BuildId)'
+
+# ───────────────────────────── CD ─────────────────────────────
+- stage: Staging
+  displayName: Deploy to staging slot
+  dependsOn: Build
+  jobs:
+  - deployment: staging
+    environment: staging
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureWebAppContainer@1
+            displayName: Deploy container to slot
+            inputs:
+              azureSubscription: '$(azureSubscription)'
+              appName: '$(webAppName)'
+              deployToSlotOrASE: true
+              resourceGroupName: '$(resourceGroup)'
+              slotName: '$(stagingSlot)'
+              containerImageName: '$(acrName).azurecr.io/$(imageRepository):$(tag)'
+          - bash: |
+              set -u
+              URL="https://$(webAppName)-$(stagingSlot).azurewebsites.net/health"
+              for i in $(seq 1 12); do
+                code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$URL" || echo 000)
+                echo "Attempt $i: HTTP $code"
+                [ "$code" = "200" ] && { echo "✅ Smoke test passed"; exit 0; }
+                sleep 15
+              done
+              echo "##vso[task.logissue type=error]Smoke test failed for $URL"
+              exit 1
+            displayName: Smoke test (retries up to 3 min)
+
+- stage: Production
+  displayName: Swap staging → production
+  dependsOn: Staging
+  jobs:
+  - deployment: production
+    environment: production        # add Approvals & checks on this environment for a manual gate
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: AzureAppServiceManage@0
+            displayName: Swap slots
+            inputs:
+              azureSubscription: '$(azureSubscription)'
+              Action: 'Swap Slots'
+              WebAppName: '$(webAppName)'
+              ResourceGroupName: '$(resourceGroup)'
+              SourceSlot: '$(stagingSlot)'
+              SwapWithProduction: true
+          - bash: |
+              set -u
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "https://$(webAppName).azurewebsites.net/health" || echo 000)
+              [ "$code" = "200" ] || { echo "##vso[task.logissue type=error]Production health check returned $code"; exit 1; }
+              echo "✅ Production healthy"
+            displayName: Post-swap health check

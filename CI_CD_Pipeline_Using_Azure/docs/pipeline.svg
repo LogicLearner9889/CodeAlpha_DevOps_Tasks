@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" font-family="Segoe UI,Arial,sans-serif">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="#14213d"/></linearGradient>
+<linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#00b4ff"/><stop offset="1" stop-color="#7cf5c2"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="900" height="260" rx="18" fill="url(#bg)"/>
+<text x="450" y="38" text-anchor="middle" fill="#e6edf7" font-size="20" font-weight="700">Azure CI/CD Pipeline</text>
+<path id="track" d="M90 130 H810" stroke="url(#ln)" stroke-width="3" stroke-dasharray="8 8" fill="none">
+<animate attributeName="stroke-dashoffset" from="0" to="-32" dur="1.2s" repeatCount="indefinite"/></path>
+<g fill="#111a2e" stroke="#00b4ff" stroke-width="2">
+<rect x="40" y="95" width="100" height="70" rx="14"/><rect x="190" y="95" width="100" height="70" rx="14"/>
+<rect x="340" y="95" width="100" height="70" rx="14"/><rect x="490" y="95" width="100" height="70" rx="14"/>
+<rect x="640" y="95" width="100" height="70" rx="14"/><rect x="790" y="95" width="70" height="70" rx="14"/></g>
+<g fill="#e6edf7" font-size="13" text-anchor="middle" font-weight="600">
+<text x="90" y="125">💻 Git</text><text x="90" y="145" fill="#8aa0c8" font-size="11">push</text>
+<text x="240" y="125">🧪 Test</text><text x="240" y="145" fill="#8aa0c8" font-size="11">pytest · flake8</text>
+<text x="390" y="125">🐳 Build</text><text x="390" y="145" fill="#8aa0c8" font-size="11">Docker</text>
+<text x="540" y="125">📦 ACR</text><text x="540" y="145" fill="#8aa0c8" font-size="11">image push</text>
+<text x="690" y="125">🚀 Staging</text><text x="690" y="145" fill="#8aa0c8" font-size="11">smoke test</text>
+<text x="825" y="125">✅ Prod</text><text x="825" y="145" fill="#8aa0c8" font-size="11">swap</text></g>
+<circle r="9" fill="#7cf5c2" filter="url(#glow)"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#track"/></animateMotion></circle>
+<g fill="none" stroke="#7cf5c2" stroke-width="2.5">
+<rect x="40" y="95" width="100" height="70" rx="14"><animate attributeName="opacity" values="1;.2;1" dur="6s" begin="0s" repeatCount="indefinite"/></rect>
+<rect x="190" y="95" width="100" height="70" rx="14"><animate attributeName="opacity" values="1;.2;1" dur="6s" begin="1s" repeatCount="indefinite"/></rect>
+<rect x="340" y="95" width="100" height="70" rx="14"><animate attributeName="opacity" values="1;.2;1" dur="6s" begin="2s" repeatCount="indefinite"/></rect>
+<rect x="490" y="95" width="100" height="70" rx="14"><animate attributeName="opacity" values="1;.2;1" dur="6s" begin="3s" repeatCount="indefinite"/></rect>
+<rect x="640" y="95" width="100" height="70" rx="14"><animate attributeName="opacity" values="1;.2;1" dur="6s" begin="4s" repeatCount="indefinite"/></rect>
+<rect x="790" y="95" width="70" height="70" rx="14"><animate attributeName="opacity" values="1;.2;1" dur="6s" begin="5s" repeatCount="indefinite"/></rect></g>
+<rect x="190" y="205" width="520" height="34" rx="17" fill="#111a2e" stroke="#ffb84d"/>
+<text x="450" y="227" text-anchor="middle" fill="#ffb84d" font-size="13">📊 Azure Monitor · Application Insights · Alerts watch every stage</text>
+<circle cx="215" cy="222" r="4" fill="#ffb84d"><animate attributeName="r" values="3;6;3" dur="1.5s" repeatCount="indefinite"/></circle>
+</svg>

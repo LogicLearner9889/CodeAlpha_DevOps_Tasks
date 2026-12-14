@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ name }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top"><span class="brand">{{ name }}</span><span class="tag">{{ env }}</span></header>
+  <main>
+    <h1>Containerized Web Server</h1>
+    <p class="lead">This response was served by a Gunicorn application container behind an Nginx reverse proxy.</p>
+    <section class="grid">
+      <div class="card"><h2>Version</h2><p>{{ version }}</p></div>
+      <div class="card"><h2>Container Host</h2><p>{{ hostname }}</p></div>
+      <div class="card"><h2>Environment</h2><p>{{ env }}</p></div>
+    </section>
+    <section class="card">
+      <h2>Endpoints</h2>
+      <table>
+        <tr><th>Path</th><th>Method</th><th>Purpose</th></tr>
+        <tr><td><code>/health</code></td><td>GET</td><td>Liveness probe</td></tr>
+        <tr><td><code>/ready</code></td><td>GET</td><td>Readiness probe</td></tr>
+        <tr><td><code>/api/info</code></td><td>GET</td><td>Runtime information</td></tr>
+        <tr><td><code>/api/echo</code></td><td>POST</td><td>JSON validation example</td></tr>
+      </table>
+    </section>
+  </main>
+  <footer>Docker Web Server Project</footer>
+</body>
+</html>

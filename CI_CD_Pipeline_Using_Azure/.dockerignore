@@ -1,0 +1,11 @@
+.git
+__pycache__
+*.pyc
+.venv
+tests
+docs
+infra
+*.md
+azure-pipelines.yml
+.coverage
+coverage.xml

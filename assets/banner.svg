@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="260" viewBox="0 0 980 260" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b2545"/><stop offset="1" stop-color="#13539e"/></linearGradient></defs>
+<rect width="980" height="260" rx="16" fill="url(#g)"/>
+<text x="490.0" y="78" text-anchor="middle" font-size="38" font-weight="700" fill="#fff">CodeAlpha DevOps Internship</text>
+<text x="490.0" y="112" text-anchor="middle" font-size="17" fill="#bcd3f2">Four hands-on projects in automation, containers and continuous delivery</text>
+<rect x="40" y="148" width="215" height="84" rx="10" fill="#ffffff" fill-opacity="0.96"/>
+<rect x="40" y="148" width="8" height="84" rx="4" fill="#0078D7"/>
+<text x="68" y="182" font-size="13" font-weight="700" fill="#0078D7">Task 1</text>
+<text x="68" y="210" font-size="18" font-weight="600" fill="#1c2330">Azure CI/CD</text>
+<rect x="271" y="148" width="215" height="84" rx="10" fill="#ffffff" fill-opacity="0.96"/>
+<rect x="271" y="148" width="8" height="84" rx="4" fill="#D24939"/>
+<text x="299" y="182" font-size="13" font-weight="700" fill="#D24939">Task 2</text>
+<text x="299" y="210" font-size="18" font-weight="600" fill="#1c2330">Jenkins Remoting</text>
+<rect x="502" y="148" width="215" height="84" rx="10" fill="#ffffff" fill-opacity="0.96"/>
+<rect x="502" y="148" width="8" height="84" rx="4" fill="#2E7D8C"/>
+<text x="530" y="182" font-size="13" font-weight="700" fill="#2E7D8C">Task 3</text>
+<text x="530" y="210" font-size="18" font-weight="600" fill="#1c2330">Gradle Java</text>
+<rect x="733" y="148" width="215" height="84" rx="10" fill="#ffffff" fill-opacity="0.96"/>
+<rect x="733" y="148" width="8" height="84" rx="4" fill="#2496ED"/>
+<text x="761" y="182" font-size="13" font-weight="700" fill="#2496ED">Task 4</text>
+<text x="761" y="210" font-size="18" font-weight="600" fill="#1c2330">Docker Web Server</text>
+</svg>

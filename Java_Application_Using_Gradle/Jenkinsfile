@@ -1,0 +1,40 @@
+// Alternative CI pipeline for Jenkins (requires the Docker Pipeline plugin and Docker on the agent).
+pipeline {
+  agent {
+    docker {
+      image 'gradle:8.10.2-jdk17'
+      args '-v gradle-cache:/home/gradle/.gradle'
+    }
+  }
+  options {
+    timeout(time: 20, unit: 'MINUTES')
+    disableConcurrentBuilds()
+    buildDiscarder(logRotator(numToKeepStr: '20'))
+  }
+  environment {
+    APP_VERSION = "1.0.0-${env.BUILD_NUMBER}"
+  }
+  stages {
+    stage('Build and test') {
+      steps {
+        sh 'gradle clean build --no-daemon -PappVersion=$APP_VERSION'
+      }
+      post {
+        always {
+          junit allowEmptyResults: true, testResults: 'build/test-results/test/*.xml'
+        }
+      }
+    }
+    stage('Package') {
+      steps {
+        sh 'gradle distZip --no-daemon -x test -PappVersion=$APP_VERSION'
+        archiveArtifacts artifacts: 'build/distributions/*.zip', fingerprint: true
+      }
+    }
+  }
+  post {
+    success { echo 'Pipeline finished successfully.' }
+    failure { echo 'Pipeline failed. Check the test results and console log.' }
+    cleanup { cleanWs() }
+  }
+}

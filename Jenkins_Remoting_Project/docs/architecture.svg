@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" font-family="Segoe UI,Arial,sans-serif">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#161b22"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<path id="p1" d="M160 270 L450 120"/><path id="p2" d="M450 270 L450 120"/><path id="p3" d="M740 270 L450 120"/>
+</defs>
+<rect width="900" height="440" rx="16" fill="url(#bg)"/>
+<text x="450" y="34" text-anchor="middle" fill="#e6edf3" font-size="20" font-weight="700">Jenkins Remoting Architecture</text>
+
+<rect x="30" y="215" width="560" height="190" rx="14" fill="none" stroke="#388bfd" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="46" y="236" fill="#388bfd" font-size="12">build_net (outbound internet allowed)</text>
+<rect x="615" y="215" width="255" height="190" rx="14" fill="none" stroke="#f0883e" stroke-width="1.5" stroke-dasharray="6 6"/>
+<text x="631" y="236" fill="#f0883e" font-size="12">isolated_net (no internet, internal only)</text>
+
+<g stroke-width="2" stroke-dasharray="7 7" fill="none">
+<path d="M160 270 L450 120" stroke="#388bfd"><animate attributeName="stroke-dashoffset" from="0" to="-28" dur="1.4s" repeatCount="indefinite"/></path>
+<path d="M450 270 L450 120" stroke="#388bfd"><animate attributeName="stroke-dashoffset" from="0" to="-28" dur="1.4s" repeatCount="indefinite"/></path>
+<path d="M740 270 L450 120" stroke="#f0883e"><animate attributeName="stroke-dashoffset" from="0" to="-28" dur="1.4s" repeatCount="indefinite"/></path>
+</g>
+
+<rect x="330" y="60" width="240" height="70" rx="12" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="450" y="88" text-anchor="middle" fill="#e6edf3" font-size="15" font-weight="600">Jenkins Controller</text>
+<text x="450" y="108" text-anchor="middle" fill="#8b949e" font-size="12">0 executors | JCasC | access control</text>
+
+<g fill="#161b22" stroke-width="2">
+<rect x="70" y="270" width="180" height="90" rx="12" stroke="#388bfd"/>
+<rect x="360" y="270" width="180" height="90" rx="12" stroke="#388bfd"/>
+<rect x="650" y="270" width="180" height="90" rx="12" stroke="#f0883e"/></g>
+<g text-anchor="middle" fill="#e6edf3" font-size="14" font-weight="600">
+<text x="160" y="305">agent-amd64</text><text x="450" y="305">agent-arm64</text><text x="740" y="305">agent-isolated</text></g>
+<g text-anchor="middle" fill="#8b949e" font-size="12">
+<text x="160" y="327">labels: linux amd64 build</text><text x="450" y="327">labels: linux arm64 build</text><text x="740" y="327">label: isolated (exclusive)</text>
+<text x="160" y="345">x86_64 | 2 executors</text><text x="450" y="345">aarch64 | 2 executors</text><text x="740" y="345">1 executor | no egress</text></g>
+
+<g fill="#3fb950" filter="url(#glow)">
+<circle r="6"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+<circle r="6"><animateMotion dur="3.6s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+<circle r="6" fill="#f0883e"><animateMotion dur="4.2s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle></g>
+
+<text x="450" y="428" text-anchor="middle" fill="#8b949e" font-size="12">Agents dial OUT to the controller over WebSocket. The controller never opens connections into agents.</text>
+</svg>

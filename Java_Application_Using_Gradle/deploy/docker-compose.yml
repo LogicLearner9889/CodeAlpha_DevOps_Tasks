@@ -1,0 +1,24 @@
+# Production-style runtime for the published image.   Usage: IMAGE=ghcr.io/<owner>/<repo>:1.0.0 docker compose up -d
+name: task-api
+services:
+  task-api:
+    image: ${IMAGE:?Set IMAGE to the image to deploy}
+    container_name: task-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      LOG_LEVEL: INFO
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD", "/opt/app/bin/task-api", "--healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="360" viewBox="0 0 980 360" font-family="Segoe UI, Arial, Helvetica, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5b6575"/></marker><filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity="0.12"/></filter></defs>
+<rect width="980" height="360" rx="14" fill="#f6f8fb"/>
+<rect width="980" height="64" rx="14" fill="#2496ED"/><rect y="40" width="980" height="24" fill="#2496ED"/>
+<text x="28" y="40" font-size="22" font-weight="700" fill="#fff">Task 4: Web Server using Docker</text>
+<rect x="30" y="150" width="150" height="90" rx="10" fill="#ffffff" stroke="#2496ED" stroke-width="2" filter="url(#sh)"/>
+<text x="105.0" y="191.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2330">Client</text>
+<text x="105.0" y="210.0" text-anchor="middle" font-size="12" fill="#5b6575">browser / curl</text>
+<rect x="230" y="88" width="720" height="240" rx="12" fill="none" stroke="#2496ED" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="244" y="108" text-anchor="start" font-size="12" font-weight="600" fill="#2496ED">Docker Compose network: backend</text>
+<rect x="270" y="140" width="230" height="110" rx="10" fill="#ffffff" stroke="#2496ED" stroke-width="2" filter="url(#sh)"/>
+<text x="385.0" y="191.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2330">proxy (Nginx)</text>
+<text x="385.0" y="210.0" text-anchor="middle" font-size="12" fill="#5b6575">port 8080 published</text>
+<text x="385.0" y="225.0" text-anchor="middle" font-size="12" fill="#5b6575">rate limit, security headers</text>
+<text x="385.0" y="240.0" text-anchor="middle" font-size="12" fill="#5b6575">custom 429 / 50x pages</text>
+<rect x="680" y="140" width="230" height="110" rx="10" fill="#ffffff" stroke="#2496ED" stroke-width="2" filter="url(#sh)"/>
+<text x="795.0" y="191.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2330">app (Gunicorn + Flask)</text>
+<text x="795.0" y="210.0" text-anchor="middle" font-size="12" fill="#5b6575">port 8000 internal</text>
+<text x="795.0" y="225.0" text-anchor="middle" font-size="12" fill="#5b6575">JSON logs, validated API</text>
+<text x="795.0" y="240.0" text-anchor="middle" font-size="12" fill="#5b6575">/health and /ready</text>
+<line x1="180" y1="195" x2="270" y2="195" stroke="#5b6575" stroke-width="2" marker-end="url(#a)"/>
+<text x="225.0" y="187.0" text-anchor="middle" font-size="11" fill="#5b6575">HTTP</text>
+<line x1="500" y1="195" x2="680" y2="195" stroke="#5b6575" stroke-width="2" marker-end="url(#a)"/>
+<text x="590.0" y="187.0" text-anchor="middle" font-size="11" fill="#5b6575">proxy_pass</text>
+<rect x="270" y="268" width="230" height="44" rx="10" fill="#e7f2fd" stroke="#2496ED" stroke-width="2" filter="url(#sh)"/>
+<text x="385.0" y="295.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2330">HEALTHCHECK: /healthz</text>
+<rect x="680" y="268" width="230" height="44" rx="10" fill="#e7f2fd" stroke="#2496ED" stroke-width="2" filter="url(#sh)"/>
+<text x="795.0" y="295.0" text-anchor="middle" font-size="15" font-weight="600" fill="#1c2330">HEALTHCHECK: /ready</text>
+</svg>
